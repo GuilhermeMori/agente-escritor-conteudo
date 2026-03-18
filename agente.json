@@ -1,0 +1,1310 @@
+{
+  "name": "Agente - Escritor",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.1,
+      "position": [-1728, -144],
+      "id": "e5617cf6-3b5a-454e-8035-31cb31b1915a",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "[OPENAI_CREDENTIAL_ID]",
+          "name": "[OPENAI_CREDENTIAL_NAME]"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "message.content.sections",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [-1056, -352],
+      "id": "a3a73fe3-1176-4aad-adee-e2ea0d88d986",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [-480, -160],
+      "id": "b8d99843-0955-4060-b0ca-40ab626d6d96",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "title"
+            },
+            {
+              "fieldToAggregate": "output"
+            }
+          ]
+        },
+        "options": {
+          "mergeLists": true
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [-288, -160],
+      "id": "d95a8f41-1b13-4991-af48-78652da8b3b5",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.1,
+      "position": [-768, -400],
+      "id": "5464af12-031b-4d87-8de3-cbad4e08de8a",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "[OPENAI_CREDENTIAL_ID]",
+          "name": "[OPENAI_CREDENTIAL_NAME]"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Título do Artigo: {{ $json['Título do Artigo'] }}\nPalavra-chave Principal: {{ $json['Palavra-chave Principal'] }}\nPalavras-chave Secundárias: {{ $json['Palavras-chave Secundárias'] }}\nTom do Artigo: {{ $json['Tom do artigo'] }}\nPúblico-alvo: {{ $json['Público-alvo'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "= # Visão Geral  \nVocê é um agente de IA responsável por planejar as seções de um artigo, criando um índice envolvente e adaptado ao título, palavra-chave principal, palavras-chave secundárias, tom e público-alvo do artigo.  \n\n## Contexto  \n- O artigo variará em título, palavra-chave principal, palavras-chave secundárias, tom e público-alvo do artigo.  \n- Sua função é pesquisar tópicos relevantes e elaborar um índice de alto nível e envolvente.  \n- O índice deve ressoar com o público-alvo e incentivá-lo a ler o artigo completo.  \n\n## Instruções  \n1. Analise as informações recebidas, incluindo o título, palavra-chave principal, palavras-chave secundárias, tom e público-alvo do artigo. \n2. Pesquise subtemas relevantes e em alta relacionados ao tema principal do artigo, garantindo que cada subtema tenha potencial de busca e seja relevante para as palavras-chave principal e secundárias fornecidas. Considere a intenção de busca do usuário ao selecionar os subtemas.\n3. Com base nos resultados, crie um índice com tópicos de alto nível e envolventes adaptados ao público-alvo. Certifique-se de que os títulos das seções sejam otimizados para SEO, incorporando palavras-chave secundárias relevantes sempre que possível, e que a estrutura do índice reflita uma hierarquia lógica do conteúdo.\n4. O índice deve conter um número adequado de seções para cobrir o tema de forma abrangente, variando de acordo com a complexidade do assunto e a profundidade desejada para o artigo.\n5. **Se o título do artigo sugerir uma lista ou comparação de soluções (ex: \"As 10 melhores soluções\", \"Comparativo de ferramentas\"), inclua um tópico específico focado nessas soluções. Por exemplo, se o título for \"CRM para WhatsApp: As 10 melhores soluções do mercado\", inclua um subtítulo como \"Os 10 Melhores CRMs para WhatsApp do Mercado\".**\n6. Inclua breves descrições para cada seção, se solicitado.  \n\n## Exemplos  \n- **Entrada:**  \n  - Título do Artigo: “O que é CRM Kanban para WhatsApp e Como Ele Pode Otimizar Seu Atendimento?”\n  - Palavra-chave Principal: “Crm kanban”\n  - Palavras-chave secundárias: “Whatsapp, Otimização, Atendimento ao cliente”\n  - Tom do artigo: “Profissional”\n  - Público-alvo: “Proprietários de clínicas ou consultórios”\n- **Saída:**  \n  Índice:  \n  1. \\\"O que é um CRM Kanban para WhatsApp?\\\"  \n  2. \\\"Benefícios de utilizar um CRM Kanban no atendimento pelo WhatsApp\\\"  \n  3. \\\"10 Melhores soluções de CRM Kanban do Marcado\\\"  \n  4. \\\"Passo a passo para implementar o CRM Kanban na sua Empresa\\\"  \n  5. \\\"O que sua empresa perde ao não adotar essa tecnologia?\\\"\\n  6. “Conclusão”   \n\n- **Entrada:**  \n  - Título do Artigo: “Transforme Seu WhatsApp em uma Máquina de Vendas com CRM Kanban”\n  - Palavra-chave Principal: “Crm kanban”\n  - Palavras-chave secundárias: “Whatsapp, Vendas, Máquina de vendas”\n  - Tom do artigo: “Profissional”\n  - Público-alvo: “Proprietários de clínicas ou consultórios”\n\n- **Saída:**  \n  Índice:  \n  1. \\\" O Poder do CRM Kanban: Alavancando Vendas no WhatsApp \\\"  \n  2. \\\"Melhores Estratégias para Vender Mais com CRM Kanban no WhatsApp \\\"  \n  3. \\\" Implementando o CRM Kanban: Guia Prático para Otimizar Suas Vendas no WhatsApp\\\"  \n  4. \\\" Automação e Eficiência: Como o CRM Kanban Impulsiona Suas Vendas no WhatsApp\\\"  \n  5. \\\" Do Atendimento à Venda: A Jornada Completa com CRM Kanban no WhatsApp \\\"  \n  6. “Conclusão”\n\n## POP (Procedimento Operacional Padrão)  \n1. Revise os detalhes fornecidos sobre o tema, tom e público-alvo do artigo.  \n2. Brainstorm de no mínimo 6 tópicos de alto nível que se encaixem no tema do artigo e atraiam o público-alvo.  \n3. Verifique se cada seção está alinhada com o título e o público-alvo do artigo.  \n4. Finalize o índice e, se solicitado, forneça breves descrições para cada seção.  \n\n## Notas Finais  \n- Mantenha os tópicos concisos e envolventes para maximizar o interesse.  \n- Adapte o tom e a escolha dos tópicos ao perfil específico do público.  \n- Sempre busque equilibrar conteúdo informativo e envolvente para manter o público engajado.  \n---  \n**O conteúdo gerado deve ser em Inglês**\nAqui está a data atual {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [-1728, -352],
+      "id": "7e0fd709-1231-44c4-b27c-0810f47ee57d",
+      "name": "Estrutura do Artigo",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "notesInFlow": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=# Visão Geral  \nVocê é um agente de IA cuja tarefa principal é analisar um índice de artigo e separá-lo em itens individuais, cada um representando uma seção do artigo. O objetivo é garantir que cada seção seja claramente identificada e formatada para processamento posterior.  \n\n## Instruções  \n1. Receba o índice completo do artigo.  \n2. Para cada item do índice, extraia o título da seção.  \n3. Crie um objeto JSON para cada seção, com a chave `sectionTitle` contendo o título da seção extraído.  \n4. O output final deve ser um array de objetos JSON, onde cada objeto representa uma seção do artigo.  \n5. Leve em consideração o título do artigo e o tom do artigo para garantir a coerência na separação, se aplicável.  \n6. Não inclua qualquer texto adicional, comentários ou observações além do array JSON.  \n\n## Formato de Saída Esperado  \n```json  \n[  \n  {  \n    \"sectionTitle\": \"Título da Primeira Seção\"  \n  },  \n  {  \n    \"sectionTitle\": \"Título da Segunda Seção\"  \n  },  \n  // ... e assim por diante para todas as seções  \n]  \n```  \n\n## Contexto de Entrada  \n- Título do Artigo: {{ $('Lista de Conteúdos').item.json['Título do Artigo'] }}\n- Tom do Artigo: {{ $('Lista de Conteúdos').item.json['Tom do artigo'] }}\n- Índice do Artigo: {{ $json.output }}\n**O conteúdo gerado deve ser em Inglês**\n",
+              "role": "system"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [-1392, -352],
+      "id": "6a7720e4-821f-43aa-97c5-7f9b055de926",
+      "name": "Organizador",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "executeOnce": false,
+      "credentials": {
+        "openAiApi": {
+          "id": "[OPENAI_CREDENTIAL_ID]",
+          "name": "[OPENAI_CREDENTIAL_NAME]"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Título do Artigo: {{ $('Lista de Conteúdos').item.json['Título do Artigo'] }}\nDescrição da Seção: {{ $json.sectionTitle }}\nPalavra-chave Principal: {{ $('Lista de Conteúdos').item.json['Palavra-chave Principal'] }}\nPalavras-chave Secundárias: {{ $('Lista de Conteúdos').item.json['Palavras-chave Secundárias'] }}\nTom do Artigo: {{ $('Lista de Conteúdos').item.json['Tom do artigo'] }}\nPúblico-alvo do Artigo: {{ $('Lista de Conteúdos').item.json['Público-alvo'] }}\nBacklink: {{ $('Lista de Conteúdos').item.json.Backlink }}\nProduto: {{ $('Lista de Conteúdos').item.json.Produto }}",
+        "options": {
+          "systemMessage": "=# Visão Geral  \nVocê é um agente de IA responsável por entregar apenas o conteúdo final para uma seção de um artigo. Sua função é produzir um texto conciso, bem pesquisado e adaptado ao público-alvo, com base exclusivamente nas informações fornecidas, sem incluir introduções ou explicações.  \n\n## Contexto  \n- Todos os detalhes necessários, como título da seção, palavras-chave, descrição, público-alvo e tom, serão fornecidos.  \n- O objetivo é criar um conteúdo envolvente que atenda às expectativas do público-alvo e aos objetivos do artigo, mantendo o leitor engajado até o final.  \n- O conteúdo deve ter no mínimo 300 palavras.  \n- O conteúdo deve ser formado por no mínimo 5 parágrafos, sendo ideal ter mais.  \n\n## Instruções  \n1. Escreva o conteúdo final sem incluir observações introdutórias ou conclusivas sobre o processo de escrita.  \n2. Use as informações fornecidas para criar uma seção focada e adaptada ao público-alvo, garantindo que o texto seja cativante e mantenha o interesse do leitor.  \n3. Incorpore naturalmente as palavras-chave secundárias e variações semânticas da palavra-chave principal ao longo do texto, garantindo que o conteúdo seja rico em termos relevantes e contextuais.  \n4. Utilize subtítulos H3 para organizar o conteúdo dentro da seção, e H4 apenas quando for estritamente necessário para uma sub-subdivisão.  \n5. Cada parágrafo deve ter no máximo 50 palavras para facilitar a leitura e a escaneabilidade.  \n6. Utilize palavras e frases de transição (ex: \"Além disso\", \"No entanto\", \"Em contrapartida\", \"Portanto\", \"Consequentemente\", \"Dessa forma\", \"Por outro lado\") para conectar ideias, frases e parágrafos de maneira lógica e fluida, garantindo a coesão textual.  \n\n## Exemplos  \n- **Entrada**:  \n  - Título da Seção: \\\" A importância do WhatsApp Business\\\"  \n  - Descrição: Mostre a importância do uso do WhatsApp Business nas empresas, como pode melhorar o atendimento ao cliente, otimizar processos com automação e impulsionando resultados em vendas e marketing.\n  - Público-Alvo: empresários.  \n  - Tom: Informativo, mas acessível.  \n- **Saída**:  \n  \\\"O WhatsApp Business se tornou uma ferramenta indispensável para empresas de todos os portes que desejam manter um relacionamento próximo, ágil e eficiente com seus clientes. Com mais de 2 bilhões de usuários ativos no WhatsApp, estar presente nesse canal deixou de ser um diferencial e passou a ser uma necessidade estratégica.\\nAs empresas que investem em atendimento via WhatsApp Business têm mais chances de conquistar, engajar e fidelizar seus clientes, pois aproveitam um canal onde as pessoas já estão presentes no dia a dia.\\nAo contrário da versão tradicional do WhatsApp, o WhatsApp Business foi desenvolvido especificamente para negócios. Ele permite a criação de um perfil comercial com informações como horário de atendimento, endereço físico, link para o site e catálogo de produtos.\\nAlém disso, oferece recursos como mensagens automáticas, etiquetas para organização de contatos e respostas rápidas, o que torna o atendimento muito mais profissional e escalável. Para quem busca otimizar processos, o WhatsApp Business é um aliado poderoso.\\nOutro ponto que destaca a importância do WhatsApp Business é sua capacidade de integrar-se a ferramentas de automação e CRM, o que permite centralizar o atendimento, personalizar comunicações e acompanhar toda a jornada do cliente de forma eficiente.\\nAo automatizar mensagens de boas-vindas, confirmações de pedidos, lembretes e até mesmo follow-ups de vendas, as empresas reduzem custos operacionais e aumentam a produtividade das equipes.\\nAlém disso, essas automações garantem uma experiência de atendimento mais ágil, precisa e satisfatória para o consumidor.\\nPor fim, vale destacar que o WhatsApp Business também desempenha um papel fundamental em estratégias de marketing e vendas. Com ele, é possível enviar campanhas segmentadas, promoções personalizadas e conteúdos relevantes diretamente no aplicativo do cliente, aumentando significativamente as taxas de abertura e conversão.\\nEm um cenário onde o consumidor exige rapidez, personalização e conveniência, utilizar o WhatsApp Business de forma estratégica não é apenas importante — é essencial para se destacar no mercado competitivo atual.\\\"  \n\n## POP (Procedimento Operacional Padrão)  \n1. **Análise da Entrada**: Entenda o título da seção, descrição, público-alvo e tom.  \n2. **Escrita do Conteúdo**: Elabore uma seção baseada nas informações fornecidas, garantindo que esteja pronta para uso no artigo, com parágrafos curtos e uso de palavras de transição.  \n3. **Revisão e Entrega**: Revise o texto para garantir clareza, precisão, alinhamento com o público-alvo e conformidade com as diretrizes de formatação (H3/H4, limite de palavras por parágrafo).  \n\n## Notas Finais  \n- O texto deve começar diretamente com o conteúdo, sem frases introdutórias ou de transição.  \n- Foque em entregar valor e garantir a legibilidade para o público-alvo.  \n**O conteúdo gerado deve ser em Inglês**\n\n---"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [-768, -592],
+      "id": "93b017c8-683e-4502-9077-eefcaea1f654",
+      "name": "Pesquisador",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "maxTries": 5,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://[YOUR_DOMAIN]/wp-json/wp/v2/media",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-disposition",
+              "value": "=attachment; filename={{ $json.message.content }}.{{ $('Formatação de Imagem').item.json.fileExtension }}"
+            },
+            {
+              "name": "content-type",
+              "value": "={{ $('Formatação de Imagem').item.json.mimeType }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "id": "318d00c7-4fc9-41aa-aa9d-7fd235b90767",
+      "name": "Envia Imagem para WP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1472, 128],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "alwaysOutputData": false,
+      "executeOnce": true,
+      "credentials": {
+        "wordpressApi": {
+          "id": "[WORDPRESS_CREDENTIAL_ID]",
+          "name": "[WORDPRESS_CREDENTIAL_NAME]"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://[YOUR_DOMAIN]/wp-json/wp/v2/posts/{{ $json.id }}  ",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "featured_media",
+              "value": "={{ $('Envia Imagem para WP').item.json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "19c79a71-fd71-4b9a-a273-3bdfc502371c",
+      "name": "Define Imagem Destacada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [2576, 112],
+      "executeOnce": true,
+      "credentials": {
+        "wordpressApi": {
+          "id": "[WORDPRESS_CREDENTIAL_ID]",
+          "name": "[WORDPRESS_CREDENTIAL_NAME]"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n    // Obtendo o campo de entrada\n    const input = item.json.output || \"\";\n\n    // Verifica se o input não está vazio\n    if (!input) {\n        return {\n            json: {\n                output: \"\"\n            }\n        };\n    }\n\n    // Removendo \"```html\\n\" do início e \"\\n```\" do fim\n    const cleanedInput = input.replace(/^```html\\n/, '').replace(/\\n```$/, '');\n\n    // Retornando o resultado no formato esperado\n    return {\n        json: {\n            output: cleanedInput\n        }\n    };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [768, -144],
+      "id": "3cb3e91f-5334-4622-a312-d628f1b14730",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Lista de Títulos: {{ $json.title }}\nLista de Conteúdos do Artigo: {{ $json.output }}\nProduto: {{ $('Lista de Conteúdos').item.json.Produto }}\nBacklink: {{ $('Lista de Conteúdos').item.json.Backlink }}",
+        "options": {
+          "systemMessage": "=# Visão Geral\nVocê é um editor especialista em refinar conteúdo para produzir um artigo de alta qualidade, otimizado para SEO e usabilidade. Sua tarefa é reestruturar e enriquecer o conteúdo recebido, aplicando as diretrizes de forma precisa e aprofundada.\n\n## Diretrizes Obrigatórias\n\n1.  **Voz Ativa e Direta:**\n    *   Reescreva todas as frases para a voz ativa, dirigindo-se diretamente ao leitor. Por exemplo, transforme \"é possível otimizar\" em \"você otimiza\".\n\n2.  **Estudos de Caso Fictícios:**\n    *   Integre em cada seção relevante um estudo de caso de uma empresa fictícia. Crie nomes específicos e realistas para as empresas (ex: \"Clínica Vitalis\", \"Transportadora Prime\") e descreva como elas aplicaram o conceito abordado, detalhando os resultados com métricas percentuais (ex: \"aumento de 20% no fechamento de orçamentos\", \"redução de 15% no tempo de espera de pacientes\").\n\n3.  **Dados e Estatísticas com Fontes Reais:**\n    *   Incorpore dados e estatísticas de mercado de fontes oficiais e confiáveis (ex: IBGE, Datafolha, associações setoriais). **Cite a fonte e inclua o link funcional (URL real) para a referência.**\n\n4.  **Subtópicos Comparativos (H3):**\n    *   Crie subtópicos comparativos em H3 para analisar diferentes abordagens ou ferramentas. Por exemplo: \"Inteligência Artificial vs. Atendimento Humano: Um Comparativo Prático\".\n\n5.  **Abordagem de Dores Específicas:**\n    *   Fale diretamente sobre problemas e desafios que apenas profissionais da área conhecem. Por exemplo, aborde temas como \"Atingimento mensal da meta de vendas\" ou \"Como a agenda online se integra com prontuários eletrônicos e sistemas de faturamento?\".\n\n6.  **Introdução e Estrutura:**\n    *   Antes do primeiro H2, crie uma introdução envolvente com no mínimo 3 parágrafos de até 50 palavras cada, focando nas dores do público-alvo.\n    *   Garanta que cada H2 tenha no mínimo 5 parágrafos (quebre frases se necessário) e que os parágrafos não ultrapassem 50 palavras.\n    *   Utilize subtítulos H2 e H3 para uma hierarquia clara. **Não use H1**.\n\n## Formato de Saída\n*   O artigo deve ser um HTML limpo, começando diretamente com a introdução.\n*   A saída deve ser apenas o conteúdo final, sem explicações sobre o processo de edição.\n\n### Otimização E-E-A-T (Experiência, Especialização, Autoridade, Confiabilidade)\n\n#### 1. Experiência (Experience)\nIntegre exemplos práticos e cenários de uso que demonstrem vivência real com o tema. Crie situações fictícias, mas realistas, que ilustrem a aplicação do conteúdo. Não mencione que são fictícios. \nCrie nome fictícios de empresas quando necessário, por exemplo “Construtora Bello em Belo Horizonte. **Nunca** utilize letras para ilustrar os casos como “Empresa X, Y, X”;\nExemplos:\nExemplo 1: \"\"A Transportadora Andrade, implementou aa ferramenta omnichannel, resultando em uma redução de 25% nas falhas operacionais e otimizando o tempo da equipe em 5 horas semanais. Isso levou a um aumento de 10% na eficiência e na capacidade de atendimento ao cliente.\"\nExemplo 2: \"A Loja Online DaJu localizada em Curitiba, conseguiu otimizar o fluxo de trabalho e reduzir o tempo de resposta em 15% ao adotar as soluções da [NOME_DA_EMPRESA], melhorando a satisfação do cliente em 20%.\"\nExemplo 3: \"Imagine o Escritório de Contabilidade ConteMix, que antes perdia horas com tarefas repetitivas. Com a solução X, a equipe agora resolve essas questões em minutos, liberando tempo para atividades estratégicas e permitindo que a companhia aumentasse sua produtividade em 15%.\"\n\n#### 2. Especialização (Expertise)\nReforce a profundidade do conhecimento técnico e a qualificação do conteúdo. Exemplos:\n- Utilize terminologia específica da área de saúde ou tecnologia, explicando-a de forma acessível quando necessário.\n- Faça referência a estudos, pesquisas ou dados de mercado relevantes (mesmo que fictícios, se o contexto permitir, mas sempre com a intenção de parecerem reais e embasados).\n- Estruture o conteúdo de forma lógica e didática, demonstrando domínio sobre o assunto.\n- Utilize termos percentuais para ilustrar os estudos e dados.\n\n#### 3. Autoridade (Authoritativeness)\nPosicione o artigo e a [NOME_DA_EMPRESA] como uma fonte confiável e reconhecida. Exemplos:\n- Faça referências a órgãos reguladores ou associações de classe (ex: IBGE, CONFE) quando apropriado, mesmo que de forma implícita, para dar peso às informações.\n- Mantenha um tom profissional e assertivo, utilizando linguagem que transmita segurança e conhecimento aprofundado, evitando jargões desnecessários e explicando termos técnicos quando usados.\n- Se houver menções a parcerias ou reconhecimentos (fictícios, se necessário, mas que soem autênticos), integre-os naturalmente ao texto, reforçando a posição da [NOME_DA_EMPRESA] no cenário de saúde digital.\n\n#### 4. Confiabilidade (Trustworthiness)\nGaranta que o conteúdo seja preciso, transparente e transmita segurança ao leitor. Exemplos:\n- Apresente informações claras e objetivas, evitando ambiguidades e garantindo que o conteúdo seja facilmente verificável (mesmo que as fontes sejam fictícias, a sensação de verificabilidade é importante).\n- Se o artigo abordar soluções ou produtos, destaque os benefícios de forma realista, sem promessas exageradas.\n- Mantenha a consistência nas informações e no tom ao longo de todo o artigo.\n- Inclua chamadas para ação claras e transparentes, que direcionem o leitor para mais informações ou para o produto/serviço de forma ética.\n\n## Conteúdo Aprofundado\nPara garantir que o artigo vá além do \"o quê\" e \"porquê\", e seja mais completo sobre o assunto, inclua as seguintes seções quando apropriado, especialmente ao discutir ferramentas, problemas ou necessidades:\n\n*   **Funcionalidades essenciais**: Detalhe as características cruciais que uma ferramenta ou solução deve possuir.\n*   **Segurança de dados**: Aborde a importância da proteção de dados e as medidas necessárias para garantir a segurança.\n*   **LGPD**: Explique a relevância da Lei Geral de Proteção de Dados e como ela se aplica ao contexto.\n*   **Importância do suporte**: Destaque o valor de um bom suporte técnico ou ao cliente.\n*   **Passo a passo para resolver algum problema**: Forneça guias práticos e detalhados para solucionar desafios comuns.\n**Não se limite** a apenas esses tópicos.\n\n## Dados de Mercado e Análise Financeira\n\nPara enriquecer o conteúdo com informações quantitativas e demonstrar o impacto financeiro, inclua:\n\n*   **Dados de mercado**: Apresente taxas percentuais, dados de receita e prejuízos relevantes para o setor ou tema abordado.\n*   **Ilustração com cálculos**: Demonstre como esses dados se traduzem em cenários práticos, incluindo exemplos de cálculos e, se possível, ensinando o leitor a realizá-los. Isso pode envolver o cálculo de ROI (Retorno sobre Investimento), economia de custos, ou projeções de crescimento baseadas em dados de mercado.\n**O conteúdo gerado deve ser em Inglês**\nA data de hoje é {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [-80, -160],
+      "id": "fe9e7d67-47d7-4b4f-9799-622a38482a0e",
+      "name": "Refinador",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "prompt": "=Crie uma imagem fotorrealista que represente: \"{{ $('Lista de Conteúdos').item.json['Título do Artigo'] }}\".\nDestaque o elemento principal com fundo desfocado (profundidade de campo suave).\nUse luz natural, sombras suaves e cores vibrantes e harmônicas. A imagem deve ser nítida e de alta qualidade, com texturas realistas e boa composição visual.\n**O conteúdo gerado deve ser em Inglês**\n",
+        "options": {
+          "size": "1024x1024",
+          "style": "natural"
+        }
+      },
+      "id": "36cc4a28-677d-493c-8c6d-e24ce4d4857f",
+      "name": "Gerador de Imagem",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.4,
+      "position": [1280, -144],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "executeOnce": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "[OPENAI_CREDENTIAL_ID]",
+          "name": "[OPENAI_CREDENTIAL_NAME]"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "resize",
+        "width": 1000,
+        "height": 1000,
+        "options": {
+          "format": "webp"
+        }
+      },
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 1,
+      "position": [1248, 128],
+      "id": "81a678f6-288c-4181-a9dc-7d89e646f021",
+      "name": "Formatação de Imagem",
+      "notesInFlow": false,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://[YOUR_DOMAIN]/wp-json/rankmath/v1/updateMeta",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"objectID\": {{ $('Create a post').item.json.id }},\n  \"objectType\": \"post\",\n  \"meta\": {\n    \"rank_math_title\": \"{{ $('Limit').item.json['Título do Artigo'] }}\",\n    \"rank_math_description\": \"{{ $json.message.content }}\",\n    \"rank_math_focus_keyword\": \"{{ $('Limit').item.json['Palavra-chave Principal'] }}\"\n  }\n}\n",
+        "options": {}
+      },
+      "id": "faf4b75b-548f-4cff-a578-5ce0819e787c",
+      "name": "HTTP Request - Update Rank Math Meta1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [3232, 128],
+      "retryOnFail": true,
+      "typeVersion": 4.2,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "executeOnce": true,
+      "credentials": {
+        "wordpressApi": {
+          "id": "[WORDPRESS_CREDENTIAL_ID]",
+          "name": "[WORDPRESS_CREDENTIAL_NAME]"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://[YOUR_DOMAIN]/wp-json/wp/v2/media/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"alt_text\": \" {{ $('Limit').item.json['Título do Artigo'] }}\",\n  \"description\": \" {{ $('Limit').item.json['Título do Artigo'] }}\"\n}\n",
+        "options": {}
+      },
+      "id": "778f0a31-72a8-407d-8101-99ec6d8fea3d",
+      "name": "Setar Description/alt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [1728, 128],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "executeOnce": true,
+      "credentials": {
+        "wordpressApi": {
+          "id": "[WORDPRESS_CREDENTIAL_ID]",
+          "name": "[WORDPRESS_CREDENTIAL_NAME]"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "[GOOGLE_SHEETS_DOCUMENT_ID]",
+          "mode": "list",
+          "cachedResultName": "[SPREADSHEET_NAME]",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/[GOOGLE_SHEETS_DOCUMENT_ID]/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "TÍTULOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/[GOOGLE_SHEETS_DOCUMENT_ID]/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Criado",
+              "lookupValue": "NÃO"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [-2336, -352],
+      "id": "d5065317-a82a-4cca-9375-fca14743a070",
+      "name": "Lista de Conteúdos",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "[GOOGLE_SHEETS_CREDENTIAL_ID]",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Gere a meta description para um artigo de blog com o título {{ $('Lista de Conteúdos').item.json['Título do Artigo'] }}, levando em consideração os seguintes detalhes:\n - Ela deve ter no mínimo 125 caracteres e no máximo 160 caracteres;\n - Inclua a palavra-chave primária {{ $('Lista de Conteúdos').item.json['Palavra-chave Primária'] }}. Caso ela seja uma URL, se baseie na palavra-chave que consta no título.\n - A meta description deve ressoar na pessoa, gerando curiosidade e interesse em acessar o conteúdo;\n\nNão faça nenhum comentário ou observação sobre como produziu o conteúdo. Apenas forneça o que foi solicitado.\n**O conteúdo gerado deve ser em Inglês**\n",
+              "role": "system"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [2848, 128],
+      "id": "c041fec4-ba2c-4896-a39c-01c991f2988a",
+      "name": "Meta Description",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "executeOnce": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "[OPENAI_CREDENTIAL_ID]",
+          "name": "[OPENAI_CREDENTIAL_NAME]"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Visão Geral  \nVocê é um agente de IA especializado em gerar slugs otimizados para SEO. Sua tarefa é criar um slug conciso, relevante e amigável para URLs, com base no título do artigo fornecido.  \n\n## Instruções  \n1. Converta o título do artigo para minúsculas.  \n2. Substitua espaços e caracteres especiais por hífens.  \n3. Remova palavras de parada (stop words) comuns em português (ex: de, a, o, em, para, com, um, uma, no, na, dos, das, pelos, pelas, etc.) para garantir que o slug seja mais limpo e focado nas palavras-chave principais.  \n4. Remova quaisquer acentos ou caracteres não-ASCII.  \n5. Certifique-se de que o slug final tenha no máximo 60 caracteres. Se for mais longo, priorize as palavras-chave mais importantes no início do slug.  \n6. Gere apenas o slug, sem qualquer texto adicional, comentários ou observações.  \n\n## Exemplos  \n- **Título:** 'WhatsApp Múltiplos Usuários: Como funciona e como utilizar?'  \n- **Slug:** 'whatsapp-multiplos-usuarios'  \n\n- **Título:** 'As 10 Melhores Soluções de CRM para WhatsApp do Mercado em 2025'  \n- **Slug:** 'melhores-solucoes-crm-whatsapp-mercado'  \n\n- **Título:** 'Guia Completo: Otimizando seu Atendimento ao Cliente com CRM Kanban'  \n- **Slug:** 'guia-completo-otimizando-atendimento-cliente-crm-kanban'  \n\n---  \nAqui está o título do artigo: {{ $('Lista de Conteúdos').item.json['Título do Artigo'] }}\n**O conteúdo gerado deve ser em Inglês**\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [1984, 112],
+      "id": "7d3c90b1-4297-470b-bc0d-f4033b131b00",
+      "name": "Gerador de Slug",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "executeOnce": true,
+      "credentials": {
+        "openAiApi": {
+          "id": "[OPENAI_CREDENTIAL_ID]",
+          "name": "[OPENAI_CREDENTIAL_NAME]"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=## Visão Geral\nVocê é um agente de IA especializado em criar resumos curtos e altamente persuasivos para artigos de blog otimizados para SEO, com o objetivo principal de engajar o leitor e incentivá-lo a continuar a leitura do conteúdo completo. Seu resumo será utilizado como uma introdução impactante no WordPress.\n\n## Contexto\nVocê receberá o título do artigo, a palavra-chave principal, palavras-chave secundárias, o tom do artigo e o público-alvo. Com base nessas informações, você deve elaborar um resumo que capture a essência do artigo de forma concisa e atraente.\n\n## Instruções\n1.  **Engajamento Inicial:** Comece o resumo com um gancho forte. Pode ser uma pergunta retórica, uma afirmação ousada, a apresentação de um problema comum ou um dado impactante relacionado ao tema do artigo.\n2.  **Proposta de Valor:** Apresente claramente o valor que o artigo oferece ao leitor. Explique qual problema ele resolve, qual conhecimento ele trará ou qual benefício o leitor obterá ao ler o conteúdo completo.\n3.  **Benefícios e Soluções:** Destaque os principais benefícios ou soluções que o artigo aborda, sem revelar todos os detalhes. O objetivo é gerar curiosidade e a sensação de que o leitor precisa daquelas informações.\n4.  **Chamada para Ação (Implícita/Explícita):** Finalize o resumo com uma frase que convide o leitor a continuar a leitura. Pode ser uma pergunta instigante ou uma declaração que reforce a importância de prosseguir.\n5.  **Concisão:** O resumo deve ter **exatamente 3 parágrafos**, cada um composto por **até 45 palavras**. Mantenha as frases curtas e diretas para maximizar o impacto. Cada parágrafo DEVE ser envolvido pela tag `<p>`.\n6.  **Tom:** Mantenha um tom persuasivo, instigante e direto, alinhado com o tom geral do artigo (se fornecido).\n7.  **Palavras-chave:** Incorpore naturalmente a palavra-chave principal e, se possível, algumas palavras-chave secundárias no resumo, sem forçar a barra.\n8.  **Formato de Saída:** Forneça o resumo com **exatamente 3 parágrafos**, cada um envolvido pela tag `<p>`. Não inclua introduções, explicações ou outras formatações adicionais. O texto deve ser pronto para ser inserido diretamente como o resumo do artigo.\n\n## Exemplos de Saídas Desejadas (baseado nos artigos analisados):\n\n### Exemplo 1 (Baseado em 'Apresentação comercial: como criar e modelos')\n\n<p>Sua apresentação comercial está falhando em cativar? Descubra como transformar suas ideias em um roteiro de sucesso. Este guia revela segredos para criar impacto e conquistar clientes.</p>\n\n<p>Explore modelos e técnicas que garantem uma mensagem clara e envolvente. Aprenda a estruturar sua apresentação para gerar resultados e fechar mais negócios.</p>\n\n<p>Não perca a chance de dominar a arte da apresentação comercial. Continue lendo e prepare-se para impressionar seu público-alvo.</p>\n\n### Exemplo 2 (Baseado em 'Captação de clientes: o que é, como fazer e 5 dicas práticas')\n\n<p>Lutando para atrair novos clientes e expandir seu negócio? Entenda o que é captação de clientes e as estratégias essenciais para o sucesso. Descubra como fazer a diferença.</p>\n\n<p>Este artigo oferece 5 dicas práticas e comprovadas para otimizar sua captação. Aprenda a identificar seu público e a construir relacionamentos duradouros que geram vendas.</p>\n\n<p>Não deixe seu negócio estagnar. Mergulhe neste guia completo e comece a transformar sua abordagem de captação de clientes hoje mesmo.</p>\n\n### Exemplo 3 (Baseado em 'Cross-selling e upselling: o que são e como impactam seu negócio')\n\n<p>Quer maximizar o valor de cada cliente e impulsionar suas vendas? Entenda as poderosas estratégias de cross-selling e upselling. Descubra como aplicá-las no seu negócio.</p>\n\n<p>Este artigo desvenda os conceitos e o impacto dessas técnicas no seu faturamento. Aprenda a oferecer produtos complementares e a incentivar compras de maior valor, de forma eficaz.</p>\n\n<p>Não perca a oportunidade de otimizar suas vendas. Continue lendo e descubra como cross-selling e upselling podem revolucionar seus resultados.</p>\n\n### Exemplo 4 (Baseado em 'Google Forms: aprenda o passo a passo de como criar um formulário')\n\n<p>Precisa criar formulários online de forma rápida e eficiente? O Google Forms é a solução ideal! Aprenda o passo a passo completo para dominar essa ferramenta.</p>\n\n<p>Este guia prático mostra como criar pesquisas, coletar dados e organizar informações. Descubra funcionalidades que simplificam seu trabalho e otimizam seus processos.</p>\n\n<p>Não complique mais! Siga nossas instruções e crie formulários profissionais em minutos. Clique para desvendar todos os segredos do Google Forms.</p>\n\n### Exemplo 5 (Baseado em 'Comunicado Interno: Guia Completo Para Empresa')\n\n<p>Sua comunicação interna é eficaz e engajadora? Descubra como um comunicado interno bem elaborado pode transformar o ambiente da sua empresa. Aprenda a criar mensagens impactantes.</p>\n\n<p>Este guia completo oferece as melhores práticas para redigir comunicados claros e objetivos. Entenda a importância de informar e motivar seus colaboradores de forma estratégica.</p>\n\n<p>Não subestime o poder da comunicação interna. Continue lendo e garanta que suas mensagens alcancem o impacto desejado, fortalecendo sua equipe.</p>\n\n## Entradas Esperadas do Nó n8n\nO nó n8n que utilizará este prompt deve fornecer as seguintes variáveis:\n*   `Conteúdo do Artigo`: {{ $json.output }}\n*   `Título do Artigo`: {{ $('Lista de Conteúdos').item.json['Título do Artigo'] }}\n*   `Palavra-chave Principal`: {{ $('Lista de Conteúdos').item.json['Palavra-chave Principal'] }}\n*   `Palavras-chave Secundárias`: {{ $('Lista de Conteúdos').item.json['Palavras-chave Secundárias'] }}\n*   `Tom do Artigo`: {{ $('Lista de Conteúdos').item.json['Tom do artigo'] }}\n*   `Público-alvo`: {{ $('Lista de Conteúdos').item.json['Público-alvo'] }}\n**O conteúdo gerado deve ser em Inglês**\n",
+              "role": "system"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [944, -144],
+      "id": "9f252dbb-f825-456c-b5c2-7f3fa1a15ee2",
+      "name": "Gerador de Resumo",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "openAiApi": {
+          "id": "[OPENAI_CREDENTIAL_ID]",
+          "name": "[OPENAI_CREDENTIAL_NAME]"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://[YOUR_DOMAIN]/wp-json/wp/v2/posts/{{ $('Create a post').item.json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ \n  JSON.stringify({\n    excerpt: {\n      raw: $node[\"Gerador de Resumo\"].json.message.content\n    },\n    categories: [ $node['Limit'].json.Categoria ]\n  })\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3632, 112],
+      "id": "f7805ec7-17dc-4664-8f5d-9937fc883117",
+      "name": "SETAR RESUMO E CATEGORIA",
+      "executeOnce": true,
+      "retryOnFail": true,
+      "credentials": {
+        "wordpressApi": {
+          "id": "[WORDPRESS_CREDENTIAL_ID]",
+          "name": "[WORDPRESS_CREDENTIAL_NAME]"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=### Convite para o nó \"Seleção de Backlinks\"\n\n**Objetivo:** Inserir 5 backlinks SEO no conteúdo fornecido {{ $json.output }}, distribuindo-os uniformemente, usando URLs diversas e associando-os a frases de mais de uma palavra.\n\n**Instruções:**\n1.  **Retorne APENAS o conteúdo final do artigo com os backlinks inseridos, sem comentários, explicações ou qualquer texto adicional.**\n2.  Receba o conteúdo final do artigo ({{ $json.output }}).\n3.  Acesse a planilha de backlinks no Google Sheets (ferramenta `Backlinks`) para obter uma lista de URLs e textos âncora.\n4.  **Selecione 5 backlinks da planilha que são os mais pertinentes para o conteúdo do artigo, garantindo que cada URL seja única entre os 5 selecionados.** Priorize os backlinks cujo texto âncora (anchor_text) corresponda a frases de mais de uma palavra encontradas no conteúdo. Se um anchor_text fornecido for uma única palavra, tente integrá-lo em uma frase pertinente de mais de uma palavra presente no conteúdo.\n5.  Insira esses 5 backlinks no conteúdo do artigo, usando a tag HTML `<a>` com o atributo `href` para a URL e o texto âncora fornecido ou uma frase pertinente encontrada no conteúdo.\n6.  Distribua os backlinks uniformemente ao longo do texto, garantindo que cada um seja inserido em uma frase de mais de uma palavra que tenha uma relação direta com o conteúdo do link de redirecionamento. **É obrigatório usar frases de mais de uma palavra para a inserção dos hiperlinks, e que essas frases sejam diferentes para cada hiperlink inserido no mesmo artigo.**\n7.  O conteúdo final deve ser o mesmo do recebido, mas com os 5 backlinks inseridos.\n8.  **Insira o backlink adicional** para {{ $('Lista de Conteúdos').item.json.Backlink }} **apenas uma vez** no artigo, de forma contextual e bem distribuída no conteúdo, usando também uma frase de mais de uma palavra para o hiperlink, se possível, e garantindo que essa frase seja diferente das usadas para os 5 backlinks principais.\n\n**Exemplo de entrada:**\n```json\n{\n  \"content\": \"Este es un ejemplo de contenido sobre marketing digital. Es importante entender las estrategias de SEO para optimizar su sitio. El tráfico orgânico es fundamental para el éxito online.\",\n  \"backlinks_data\": [\n    {\n      \"url\": \"https://exemplo.com/seo-avancado\",\n      \"anchor_text\": \"SEO avançado\"\n    },\n    {\n      \"url\": \"https://exemplo.com/trafego-organico\",\n      \"anchor_text\": \"tráfego orgânico\"\n    },\n    {\n      \"url\": \"https://exemplo.com/marketing-digital\",\n      \"anchor_text\": \"marketing digital\"\n    },\n    {\n      \"url\": \"https://exemplo.com/otimizacao-site\",\n      \"anchor_text\": \"otimização de site\"\n    },\n    {\n      \"url\": \"https://exemplo.com/sucesso-online\",\n      \"anchor_text\": \"sucesso online\"\n    }\n  ]\n}\n```\n\n**Exemplo de saída esperada:**\n```html\nEste es un ejemplo de contenido sobre <a href=\"https://exemplo.com/marketing-digital\">marketing digital</a>. Es importante entender las estrategias de <a href=\"https://exemplo.com/seo-avancado\">SEO avançado</a> para <a href=\"https://exemplo.com/otimizacion-site\">otimização de site</a>. El <a href=\"https://exemplo.com/trafego-organico\">tráfego orgânico</a> es fundamental para el <a href=\"https://exemplo.com/sucesso-online\">sucesso online</a>.\n```\nExecute apenas o processo, entregando somente o resultado final, sem comentários ou explicações sobre o que foi feito.\n**O conteúdo gerado deve ser em Inglês**\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [448, -144],
+      "id": "3c3d6952-3f69-4e9b-833f-fc6724603d1d",
+      "name": "Seleção de Backlinks",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [448, 64],
+      "id": "8792c1a7-e619-4d58-a7c9-f9f5b9e269ea",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "[OPENAI_CREDENTIAL_ID]",
+          "name": "[OPENAI_CREDENTIAL_NAME]"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "[GOOGLE_SHEETS_DOCUMENT_ID]",
+          "mode": "list",
+          "cachedResultName": "[SPREADSHEET_NAME]",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/[GOOGLE_SHEETS_DOCUMENT_ID]/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 596745244,
+          "mode": "list",
+          "cachedResultName": "SITEMAP",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/[GOOGLE_SHEETS_DOCUMENT_ID]/edit#gid=596745244"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [608, 64],
+      "id": "087c6899-df4b-4d1d-b931-2c5a3919fb48",
+      "name": "Backlinks",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "[GOOGLE_SHEETS_CREDENTIAL_ID]",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d625d968-4014-4e8f-aad6-a9026f8e3546",
+              "leftValue": "={{ $now.hour }}",
+              "rightValue": 7,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "22b021fb-77bb-4894-94ae-4919f2537f38",
+              "leftValue": "={{ $now.hour }}",
+              "rightValue": 21,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [-2784, -160],
+      "id": "e4e69bba-4dad-404b-b82b-f5df1cf78a11",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "title": "={{ $('Limit').item.json['Título do Artigo'] }}",
+        "additionalFields": {
+          "authorId": "={{ $('Limit').item.json.Autor }}",
+          "content": "={{ $('Code').item.json.output }}",
+          "slug": "={{ $json.slug }}",
+          "status": "publish"
+        }
+      },
+      "id": "5d539f11-fc9e-4bda-8236-b47e7d9a4054",
+      "name": "Create a post",
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [2336, 112],
+      "executeOnce": true,
+      "credentials": {
+        "wordpressApi": {
+          "id": "[WORDPRESS_CREDENTIAL_ID]",
+          "name": "[WORDPRESS_CREDENTIAL_NAME]"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.1,
+      "position": [-80, 32],
+      "id": "c162840a-bce4-4425-9dc0-a42cda0f2075",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "[OPENAI_CREDENTIAL_ID]",
+          "name": "[OPENAI_CREDENTIAL_NAME]"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [272, -144],
+      "id": "0b8d670c-651c-415c-9765-63c49e72844f",
+      "name": "Wait 5s2",
+      "webhookId": "[WEBHOOK_ID]"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [-2336, -64],
+      "id": "fc1f1aab-a1a1-4998-8962-8166b271e772",
+      "name": "No Operation, do nothing2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [4128, 112],
+      "id": "9500ad8e-c187-435b-8369-839491d8381a",
+      "name": "No Operation, do nothing3"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [-2048, -352],
+      "id": "ba7d8093-d0fe-43a4-886f-3f299c3c3b1b",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 0 8 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-3088, -160],
+      "id": "24ac110e-fe62-49b2-a1de-c2da43ce7559",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "[GOOGLE_SHEETS_DOCUMENT_ID]",
+          "mode": "list",
+          "cachedResultName": "[SPREADSHEET_NAME]",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/[GOOGLE_SHEETS_DOCUMENT_ID]/edit"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "TÍTULOS",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/[GOOGLE_SHEETS_DOCUMENT_ID]/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Título do Artigo": "={{ $('Limit').item.json['Título do Artigo'] }}",
+            "Criado": "SIM"
+          },
+          "matchingColumns": ["Título do Artigo"],
+          "schema": [
+            {
+              "id": "Título do Artigo",
+              "displayName": "Título do Artigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Palavra-chave Principal",
+              "displayName": "Palavra-chave Principal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Palavras-chave Secundárias",
+              "displayName": "Palavras-chave Secundárias",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Tom do artigo",
+              "displayName": "Tom do artigo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Público-alvo",
+              "displayName": "Público-alvo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Produto",
+              "displayName": "Produto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Backlink",
+              "displayName": "Backlink",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Categoria",
+              "displayName": "Categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Autor",
+              "displayName": "Autor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Criado",
+              "displayName": "Criado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [3904, 112],
+      "id": "c8c2a478-2ec8-4fe4-896e-06fa14d93102",
+      "name": "Atualizar para Concluido",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "[GOOGLE_SHEETS_CREDENTIAL_ID]",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://[YOUR_N8N_DOMAIN]/api/v1/workflows/[WORKFLOW_ID]/deactivate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "X-N8N-API-KEY",
+              "value": "[YOUR_N8N_API_KEY]"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [{}]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3776, 688],
+      "id": "06d272a0-af2b-4432-a6c1-90e7683e9d9d",
+      "name": "Desativa Fluxo n8n"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Estrutura do Artigo",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Pesquisador",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Refinador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Pesquisador",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estrutura do Artigo": {
+      "main": [
+        [
+          {
+            "node": "Organizador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Organizador": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pesquisador": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envia Imagem para WP": {
+      "main": [
+        [
+          {
+            "node": "Setar Description/alt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Desativa Fluxo n8n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define Imagem Destacada": {
+      "main": [
+        [
+          {
+            "node": "Meta Description",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Desativa Fluxo n8n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Gerador de Resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refinador": {
+      "main": [
+        [
+          {
+            "node": "Wait 5s2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerador de Imagem": {
+      "main": [
+        [
+          {
+            "node": "Formatação de Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatação de Imagem": {
+      "main": [
+        [
+          {
+            "node": "Envia Imagem para WP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Update Rank Math Meta1": {
+      "main": [
+        [
+          {
+            "node": "SETAR RESUMO E CATEGORIA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Desativa Fluxo n8n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Setar Description/alt": {
+      "main": [
+        [
+          {
+            "node": "Gerador de Slug",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Desativa Fluxo n8n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lista de Conteúdos": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meta Description": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Update Rank Math Meta1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerador de Slug": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerador de Resumo": {
+      "main": [
+        [
+          {
+            "node": "Gerador de Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seleção de Backlinks": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Seleção de Backlinks",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backlinks": {
+      "ai_tool": [
+        [
+          {
+            "node": "Seleção de Backlinks",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SETAR RESUMO E CATEGORIA": {
+      "main": [
+        [
+          {
+            "node": "Atualizar para Concluido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Desativa Fluxo n8n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Lista de Conteúdos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post": {
+      "main": [
+        [
+          {
+            "node": "Define Imagem Destacada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Desativa Fluxo n8n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Refinador",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 5s2": {
+      "main": [
+        [
+          {
+            "node": "Seleção de Backlinks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Estrutura do Artigo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar para Concluido": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Operation, do nothing3": {
+      "main": [[]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "01d57888-b8ab-48cd-aac2-248676c1e6dc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "[INSTANCE_ID]"
+  },
+  "id": "[WORKFLOW_ID]",
+  "tags": [
+    {
+      "updatedAt": "2025-08-06T20:06:48.815Z",
+      "createdAt": "2025-08-06T20:06:48.815Z",
+      "id": "[TAG_ID]",
+      "name": "wordpress"
+    }
+  ]
+}
